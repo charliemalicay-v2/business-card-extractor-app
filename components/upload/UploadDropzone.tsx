@@ -8,6 +8,8 @@ import { cn } from "@/lib/utils";
 import type { ApiError } from "@/lib/types";
 
 const MAX_UPLOAD_SIZE_BYTES = 10 * 1024 * 1024;
+// Mirrors the API default for ALLOWED_IMAGE_CONTENT_TYPES.
+const ACCEPTED_TYPES = ["image/jpeg", "image/png"];
 
 export function UploadDropzone() {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -19,10 +21,10 @@ export function UploadDropzone() {
   function validateAndUpload(file: File) {
     setLastFile(file);
 
-    if (!file.type.startsWith("image/")) {
+    if (!ACCEPTED_TYPES.includes(file.type)) {
       setPreCheckError({
         error_code: "unsupported_format",
-        message: "Please select an image file (JPEG, PNG, etc).",
+        message: "Please select a JPEG or PNG image.",
       });
       return;
     }
@@ -97,7 +99,7 @@ export function UploadDropzone() {
                 Drop a business card image, or click to browse
               </p>
               <p className="text-xs text-muted-foreground">
-                JPEG, PNG, etc. Up to 10MB.
+                JPEG or PNG. Up to 10MB.
               </p>
             </>
           )}
@@ -105,7 +107,7 @@ export function UploadDropzone() {
         <input
           ref={inputRef}
           type="file"
-          accept="image/*"
+          accept={ACCEPTED_TYPES.join(",")}
           tabIndex={-1}
           className="sr-only"
           disabled={isPending}

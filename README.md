@@ -104,6 +104,13 @@ an up-to-date `main`.
 
 ## Release notes
 
+### 1.0.1 — Security upgrade and upload fixes ([#9](../../pull/9))
+- Upgraded Next.js to 16.5.3 and axios to 1.23 to address security advisories.
+- "Record not found" is no longer delayed by retries; only retryable errors
+  are retried.
+- Uploads are limited to JPEG and PNG, matching the API's default. Other image
+  types are now rejected before upload.
+
 ### 1.0.0 — Official v1 launch ([#8](../../pull/8))
 Closes out the full frontend spec
 (`.kiro/specs/business-card-extractor-frontend/`): upload, record detail,

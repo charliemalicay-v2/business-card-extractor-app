@@ -9,6 +9,55 @@ Stack: Next.js · TypeScript · Tailwind CSS · shadcn/ui · axios · TanStack Q
 Full spec (requirements, design, tasks) lives in
 [`.kiro/specs/business-card-extractor-frontend/`](.kiro/specs/business-card-extractor-frontend/).
 
+## Use cases
+
+The app has one user, the **operator**, who turns business cards into checked
+contact records.
+
+### 1. Capture a business card
+
+**Goal:** extract contact details from a card image.
+**Starts at:** Upload (`/`).
+
+1. Drop a JPEG or PNG of up to 10MB onto the upload area, or click to browse.
+2. The API extracts name, position, company, email and phone, and checks them
+   against the card's QR code if it can read one.
+3. The app opens the new record. It is **Confirmed** if nothing conflicts,
+   otherwise **Needs review** (see use case 2).
+
+**If it fails:** an unsupported or oversized file is rejected before upload. The
+API can also reject an image that isn't a business card or has no readable text.
+If extraction or saving is temporarily unavailable, **Retry** resends the file.
+
+### 2. Resolve conflicting fields
+
+**Goal:** settle fields where the printed text and the QR code disagree.
+**Starts at:** a record marked **Needs review**.
+
+1. For each conflicting field, choose the printed (OCR) value or the QR value,
+   or enter a custom one.
+2. Select **Save review**. You can resolve some conflicts now and the rest
+   later.
+3. The record becomes **Confirmed** once no conflicts remain.
+
+### 3. Find and check past records
+
+**Goal:** look up a card, or work through those awaiting review.
+**Starts at:** Records (`/cards`).
+
+1. Filter by **All records**, **Confirmed** or **Needs review**. A badge shows
+   how many records need review.
+2. Page through the results and select a row to open the record.
+3. The record shows each field's status, any extra details, the QR result,
+   timestamps and the raw OCR text.
+
+A field marked **Unverified** had nothing to cross-check it against.
+
+### Not supported
+
+The UI does not edit confirmed records, delete records, search by text or show
+the uploaded card image.
+
 ## Setup
 
 Requires Node 20+ and the
@@ -103,6 +152,11 @@ release branch. The next task starts from a fresh `release-x.y.z` branch off
 an up-to-date `main`.
 
 ## Release notes
+
+### 1.0.2 — Leaner production dependencies ([#11](../../pull/11))
+- Moved `shadcn` to `devDependencies`, so production installs no longer pull in
+  the CLI and its dependencies. Its stylesheet is still needed at build time,
+  so install dev dependencies before running `npm run build`.
 
 ### 1.0.1 — Security upgrade and upload fixes ([#9](../../pull/9))
 - Upgraded Next.js to 16.5.3 and axios to 1.23 to address security advisories.
